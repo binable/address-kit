@@ -29,6 +29,9 @@ final class StrategyTest extends TestCase
         yield 'de hyphen' => [new Strategy\De\HyphenPermutation(), 'Albert-Einstein-Straße', ['Albert Einstein Straße']];
         yield 'de hyphen camel case' => [new Strategy\De\HyphenPermutation(), 'TheoNeubauerStr', ['Theo-Neubauer-Str']];
         yield 'de preposition dropped' => [new Strategy\De\PrepositionPermutation(), 'Am Freiheitsplatz', ['Freiheitsplatz']];
+        yield 'de preposition article expanded' => [new Strategy\De\PrepositionPermutation(), 'An d. Mühle', ['An der Mühle', 'An den Mühle', 'Mühle']];
+        yield 'de preposition article abbreviated' => [new Strategy\De\PrepositionPermutation(), 'An der Mühle', ['An d. Mühle', 'Mühle']];
+        yield 'de preposition article expanded unglued' => [new Strategy\De\PrepositionPermutation(), 'Auf d.Höhe', ['Auf der Höhe', 'Auf dem Höhe']];
         yield 'de preposition added' => [new Strategy\De\PrepositionPermutation(), 'Alte Mühle', ['An der Alten Mühle']];
         yield 'de grundwort' => [new Strategy\De\GrundwortPermutation(), 'Marktplatz', ['Marktplatz', 'Marktpl.', 'Markt Platz', 'Markt Pl.']];
         yield 'de straße' => [new Strategy\De\StrassePermutation(), 'Hauptstr.', ['Hauptstraße', 'Hauptstrasse', 'Hauptstr.', 'Hauptstr', 'Haupt Straße', 'Haupt Strasse', 'Haupt Str.']];

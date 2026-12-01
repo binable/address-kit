@@ -10,7 +10,8 @@ use Symfony\Component\DependencyInjection\Attribute\AsTaggedItem;
 /**
  * The leading preposition of a German street name, which one register carries
  * and the next drops: "Am Freiheitsplatz" / "Freiheitsplatz", "Am Porscheplatz"
- * / "Porscheplatz", "An der Mühle" / "Mühle".
+ * / "Porscheplatz", "An der Mühle" / "Mühle". An abbreviated article is
+ * written out and the other way round: "An d. Mühle" / "An der Mühle".
  *
  * Unlike a generic term, the preposition is not part of the name - it is the
  * dative phrase the name is embedded in - so a register is free to store the
@@ -158,7 +159,20 @@ final class PrepositionPermutation extends AbstractGermanPermutation
 
         $street = trim($address->street);
 
-        $name = $this->dropPreposition($street);
+        // "An d. Mühle" -> "An der Mühle" (and "An den Mühle" - the
+        // abbreviation does not say which article it stands for), then on
+        // with the written out phrase.
+        $expanded = $this->expandArticle($street);
+        foreach ($expanded as $variant) {
+            yield $address->withStreet($variant);
+        }
+
+        $abbreviated = $this->abbreviateArticle($street);
+        if (null !== $abbreviated) {
+            yield $address->withStreet($abbreviated);
+        }
+
+        $name = $this->dropPreposition($expanded[0] ?? $street);
         if (null !== $name) {
             yield $address->withStreet($name);
 
@@ -169,6 +183,59 @@ final class PrepositionPermutation extends AbstractGermanPermutation
         if (null !== $preposition) {
             yield $address->withStreet($preposition.' '.$this->declineLeadingAdjective($street));
         }
+    }
+
+    /**
+     * The street with an abbreviated article written out: "An d. Mühle" ->
+     * "An der Mühle", "An den Mühle". Every article the preposition is known
+     * to take in {@see self::PREPOSITIONS} is a candidate; when the name ends
+     * in a {@see self::TERMS} entry that already says which one it is, that
+     * one comes first.
+     *
+     * @return list<string> empty when the street carries no abbreviated article
+     */
+    private function expandArticle(string $street): array
+    {
+        if (1 !== preg_match('/^(\p{L}+) +d\. *(\S.*)$/iu', $street, $matches)) {
+            return [];
+        }
+
+        $preposition = $matches[1];
+        $name = trim($matches[2]);
+        $prefix = mb_strtolower($preposition).' ';
+
+        $articles = [];
+        foreach (self::PREPOSITIONS as $candidate) {
+            if (str_starts_with($candidate, $prefix) && str_starts_with(mb_substr($candidate, mb_strlen($prefix)), 'd')) {
+                $articles[] = mb_substr($candidate, mb_strlen($prefix));
+            }
+        }
+
+        $preferred = $this->getPreposition($name);
+        if (null !== $preferred && str_starts_with(mb_strtolower($preferred), $prefix)) {
+            $article = mb_substr(mb_strtolower($preferred), mb_strlen($prefix));
+            $articles = array_values(array_unique([$article, ...$articles]));
+        }
+
+        return array_map(static fn (string $article): string => $preposition.' '.$article.' '.$name, $articles);
+    }
+
+    /**
+     * The street with its article abbreviated the way some registers store it:
+     * "An der Mühle" -> "An d. Mühle". Null when the street does not start
+     * with a preposition and a written out article.
+     */
+    private function abbreviateArticle(string $street): ?string
+    {
+        if (1 !== preg_match('/^(\p{L}+) +(der|den|dem) +(\S.*)$/iu', $street, $matches)) {
+            return null;
+        }
+
+        if (!\in_array(mb_strtolower($matches[1].' '.$matches[2]), self::PREPOSITIONS, true)) {
+            return null;
+        }
+
+        return $matches[1].' d. '.$matches[3];
     }
 
     /**

@@ -339,7 +339,7 @@ address_kit:
 | –        | `HouseNumberPermutation`         | `12a` ⇄ `12 a` ⇄ `12A` ⇄ `12 A` (runs last)                          |
 | de       | `UmlautPermutation`              | `Müllerweg` ⇄ `Muellerweg`, `Schlossstraße` → `Schloßstraße`          |
 | de       | `HyphenPermutation`              | `Albert-Einstein-Straße` ⇄ `Albert Einstein Straße`                  |
-| de       | `PrepositionPermutation`         | `Am Freiheitsplatz` → `Freiheitsplatz`, `Alte Mühle` → `An der Alten Mühle` |
+| de       | `PrepositionPermutation`         | `Am Freiheitsplatz` → `Freiheitsplatz`, `Alte Mühle` → `An der Alten Mühle`, `An d. Mühle` → `An der Mühle` |
 | de       | `GrundwortPermutation`           | `Marktplatz` ⇄ `Markt Platz` ⇄ `Marktpl.`                            |
 | de       | `StrassePermutation`             | `Hauptstraße` ⇄ `Hauptstr.` ⇄ `Haupt Straße`, `Leipziger` → `Leipziger Straße` |
 | nl       | `StreetPermutation`              | `Burgemeester van der Vlugtstraat` ⇄ `Burg. v.d. Vlugtstr.`           |
