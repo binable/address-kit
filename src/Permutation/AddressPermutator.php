@@ -82,6 +82,7 @@ final readonly class AddressPermutator
             // de
             new Strategy\De\UmlautPermutation(),
             new Strategy\De\HyphenPermutation(),
+            new Strategy\De\SanktPermutation(),
             new Strategy\De\PrepositionPermutation(),
             new Strategy\De\GrundwortPermutation(),
             new Strategy\De\StrassePermutation(),

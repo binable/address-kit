@@ -28,6 +28,12 @@ final class StrategyTest extends TestCase
         yield 'de umlaut back' => [new Strategy\De\UmlautPermutation(), 'Muellerweg', ['Müllerweg']];
         yield 'de hyphen' => [new Strategy\De\HyphenPermutation(), 'Albert-Einstein-Straße', ['Albert Einstein Straße']];
         yield 'de hyphen camel case' => [new Strategy\De\HyphenPermutation(), 'TheoNeubauerStr', ['Theo-Neubauer-Str']];
+        yield 'de sankt glued' => [new Strategy\De\SanktPermutation(), 'Am Bahnhof St.Magnus', ['Am Bahnhof Sankt Magnus']];
+        yield 'de sankt spaced' => [new Strategy\De\SanktPermutation(), 'St. Magnus', ['Sankt Magnus']];
+        yield 'de sankt hyphenated' => [new Strategy\De\SanktPermutation(), 'St.-Magnus-Straße', ['Sankt-Magnus-Straße']];
+        yield 'de sankt abbreviated' => [new Strategy\De\SanktPermutation(), 'Am Bahnhof Sankt Magnus', ['Am Bahnhof St. Magnus']];
+        yield 'de sankt abbreviated hyphenated' => [new Strategy\De\SanktPermutation(), 'Sankt-Magnus-Straße', ['St.-Magnus-Straße']];
+        yield 'de sankt upper case' => [new Strategy\De\SanktPermutation(), 'ST.MAGNUS', ['SANKT MAGNUS']];
         yield 'de preposition dropped' => [new Strategy\De\PrepositionPermutation(), 'Am Freiheitsplatz', ['Freiheitsplatz']];
         yield 'de preposition article expanded' => [new Strategy\De\PrepositionPermutation(), 'An d. Mühle', ['An der Mühle', 'An den Mühle', 'Mühle']];
         yield 'de preposition article abbreviated' => [new Strategy\De\PrepositionPermutation(), 'An der Mühle', ['An d. Mühle', 'Mühle']];
@@ -119,6 +125,13 @@ final class StrategyTest extends TestCase
 
         foreach ($expected as $variant) {
             self::assertContains($variant, $streets, \sprintf('Variants of "%s": %s', $street, implode(' | ', array_map(strval(...), $streets))));
+        }
+    }
+
+    public function testSanktLeavesOtherAbbreviationsAlone(): void
+    {
+        foreach (['Hauptstr.', 'Str. des Friedens', 'Hauptst. 5', 'Magnus St.', 'Stadtweg', 'Sanktgasse', 'Am Sankt'] as $street) {
+            self::assertSame([], iterator_to_array((new Strategy\De\SanktPermutation())->permute(new Address($street)), false), $street);
         }
     }
 
