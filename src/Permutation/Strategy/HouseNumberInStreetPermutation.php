@@ -36,8 +36,12 @@ final class HouseNumberInStreetPermutation extends AbstractPermutation
      * second number ("19", "19a", "19 a", "12/B", "33-35"). The name in front
      * has to end on a letter or on the dot of an abbreviation ("Denkstr. 19"),
      * so a name that is only a number is left alone.
+     *
+     * A Belgian box (boîte / bus) may follow the number ("Rue de la Poterie 16
+     * bte", "Kerkstraat 3 bus 2", "16 bte 0201"). No register knows the box,
+     * so it is dropped and only the number is kept.
      */
-    private const TRAILING_NUMBER = '/^(.*\p{L}\.?)[\s,]+(\d+\s*(?:[-\/]\s*[\da-zA-Z]{1,4})?\s*[a-zA-Z]?)$/u';
+    private const TRAILING_NUMBER = '/^(.*?\p{L}\.?)[\s,]+(\d+\s*(?:[-\/]\s*[\da-zA-Z]{1,4})?\s*[a-zA-Z]?)(?:[\s,]*(?:bte|bt|bo[iî]te|bus|box)\.?(?:\s*[\da-zA-Z]{1,6})?)?$/iu';
 
     public function permute(Address $address): iterable
     {

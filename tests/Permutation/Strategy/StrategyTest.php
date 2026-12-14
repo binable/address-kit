@@ -144,6 +144,21 @@ final class StrategyTest extends TestCase
         self::assertSame('12/B', $variants[1]->houseNumber);
     }
 
+    public function testBelgianBoxIsDroppedWithTheHouseNumber(): void
+    {
+        $split = static fn (string $street): array => array_map(
+            static fn (Address $a): array => [$a->street, $a->houseNumber],
+            iterator_to_array((new Strategy\HouseNumberInStreetPermutation())->permute(new Address($street)), false),
+        );
+
+        self::assertSame([['Rue de la Poterie', null], ['Rue de la Poterie', '16']], $split('Rue de la Poterie 16 bte'));
+        self::assertSame([['Rue de la Poterie', null], ['Rue de la Poterie', '16']], $split('Rue de la Poterie 16 bte 0201'));
+        self::assertSame([['Kerkstraat', null], ['Kerkstraat', '3']], $split('Kerkstraat 3 bus 2'));
+        self::assertSame([['Rue Haute', null], ['Rue Haute', '12']], $split('Rue Haute 12, boîte 4'));
+        // a street whose name ends on such a word keeps it
+        self::assertSame([], $split('Rue du Bus'));
+    }
+
     public function testCityIsPermuted(): void
     {
         $cities = array_map(
